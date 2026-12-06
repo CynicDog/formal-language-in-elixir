@@ -7,9 +7,17 @@ defmodule FormalLanguage.MixProject do
       version: "0.1.0",
       elixir: "~> 1.15",
       start_permanent: Mix.env() == :prod,
+      # library in lib/, chapters in src/ (one folder per question)
+      elixirc_paths: elixirc_paths(Mix.env()),
+      # each question's test sits next to its solution
+      test_paths: ["test", "src"],
+      test_ignore_filters: [&String.ends_with?(&1, [".ex", ".md"])],
       deps: deps()
     ]
   end
+
+  defp elixirc_paths(:test), do: ["lib", "src", "test/support"]
+  defp elixirc_paths(_), do: ["lib", "src"]
 
   # Run "mix help compile.app" to learn about applications.
   def application do

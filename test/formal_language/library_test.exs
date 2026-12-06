@@ -55,8 +55,8 @@ defmodule FormalLanguage.LibraryTest do
       in_b = &(&1 == "ba")
 
       assert_language(NFA.union(a, b), &(in_a.(&1) or in_b.(&1)), @ab)
-      assert_language(NFA.concat(a, b), &Chapter1.Spec.concat?(in_a, in_b, &1), @ab)
-      assert_language(NFA.star(a), &Chapter1.Spec.star?(in_a, &1), @ab)
+      assert_language(NFA.concat(a, b), &Chapter01.Spec.concat?(in_a, in_b, &1), @ab)
+      assert_language(NFA.star(a), &Chapter01.Spec.star?(in_a, &1), @ab)
     end
 
     test "subset construction preserves the language, full or reachable" do
