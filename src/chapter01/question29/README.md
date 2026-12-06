@@ -1,45 +1,117 @@
 # Exercise 1.29 — Pumping lemma: three nonregular languages
 
-Use the pumping lemma to show that these languages are not regular.
+> Sipser, *Introduction to the Theory of Computation*, 3rd ed., Exercise 1.29 (p. 88).
+> The book gives solutions to parts (a) and (c) on p. 97.
 
-  a. A1 = {0ⁿ1ⁿ2ⁿ | n ≥ 0}
-  b. A2 = {www | w ∈ {a, b}\*}
-  c. A3 = {a^(2ⁿ) | n ≥ 0}   (strings of a's whose length is a power of 2)
+## Problem
+
+Use the pumping lemma to show that the following languages are not regular.
+
+- **(a)** $`A_1 = \lbrace \mathtt{0}^{n}\mathtt{1}^{n}\mathtt{2}^{n} \mid n \ge 0 \rbrace`$
+- **(b)** $`A_2 = \lbrace www \mid w \in \lbrace \mathtt{a}, \mathtt{b} \rbrace^{\ast} \rbrace`$
+- **(c)** $`A_3 = \lbrace \mathtt{a}^{2^{n}} \mid n \ge 0 \rbrace`$. Here $`\mathtt{a}^{2^{n}}`$ means a string of $`2^{n}`$ `a`s, so $`A_3`$ is the strings of `a`s whose length is a power of 2.
+
+## Background
+
+**Pumping lemma (Theorem 1.70).** If $`A`$ is a regular language, then there
+is a number $`p`$ (the *pumping length*) such that every $`s \in A`$ with
+$`|s| \ge p`$ can be divided into three pieces, $`s = xyz`$, satisfying
+
+```math
+\begin{aligned}
+&1.\quad xy^{i}z \in A \text{ for each } i \ge 0,\\
+&2.\quad |y| > 0,\\
+&3.\quad |xy| \le p.
+\end{aligned}
+```
+
+**How to use it.** Assume $`A`$ is regular with pumping length $`p`$. Choose one
+string $`s \in A`$ with $`|s| \ge p`$. Then show that **every** division
+$`s = xyz`$ satisfying conditions 2 and 3 fails condition 1, i.e. some $`i`$
+gives $`xy^{i}z \notin A`$. This contradicts the lemma, so $`A`$ is not regular.
 
 ## Solution
 
-Each proof is by contradiction: assume A is regular with pumping length p,
-pick s ∈ A with |s| ≥ p, and show that *every* split s = xyz with
-|y| > 0 and |xy| ≤ p can be pumped out of A.
+### (a) $`A_1 = \lbrace \mathtt{0}^{n}\mathtt{1}^{n}\mathtt{2}^{n} \rbrace`$
 
-**(a)** s = 0ᵖ1ᵖ2ᵖ. Since |xy| ≤ p, y lies inside the leading 0s, so
-y = 0ᵏ with k ≥ 1. Then xy²z = 0^(p+k)1ᵖ2ᵖ has more 0s than 1s, so it is
-not in A1. (Even without condition 3: if y has one kind of symbol, pumping
-unbalances the counts; if it has two kinds, xy²z has them out of order.)
+Assume $`A_1`$ is regular with pumping length $`p`$, and let
+$`s = \mathtt{0}^{p}\mathtt{1}^{p}\mathtt{2}^{p} \in A_1`$, so $`|s| = 3p \ge p`$.
+Let $`s = xyz`$ satisfy conditions 2 and 3.
 
-**(b)** s = aᵖb aᵖb aᵖb = www with w = aᵖb. Again y = aᵏ, k ≥ 1, inside
-the first block. Suppose xy²z = a^(p+k)b aᵖb aᵖb were uuu for some u.
-It has exactly three b's, so u has exactly one; it ends in `b`, so u
-ends in `b`; hence u = aᵐb and uuu = aᵐb aᵐb aᵐb, whose three a-blocks
-are equal — but ours are p+k, p, p. Contradiction.
+By condition 3, $`|xy| \le p`$, so $`xy`$ lies within the first $`p`$ symbols,
+which are all `0`s. So $`y = \mathtt{0}^{k}`$, and $`k \ge 1`$ by condition 2.
+Then
 
-(Choosing s = aᵖaᵖaᵖ would fail: y = aaa pumps fine. The `b`s are what
-make the string rigid.)
+```math
+xy^{2}z = \mathtt{0}^{p+k}\mathtt{1}^{p}\mathtt{2}^{p} \notin A_1
+```
 
-**(c)** s = a^(2ᵖ). Here condition 3 bounds the *size* of y:
-1 ≤ |y| ≤ |xy| ≤ p < 2ᵖ. So
+because it has more `0`s than `1`s. This contradicts condition 1, so $`A_1`$
+is not regular. ∎
 
-    2ᵖ < |xy²z| = 2ᵖ + |y| < 2ᵖ + 2ᵖ = 2^(p+1),
+*(The book argues without condition 3: if $`y`$ contains one kind of symbol,
+pumping unbalances the counts; if it contains two or three kinds, $`xy^{2}z`$
+has symbols out of order. Either argument works.)*
 
-and no power of 2 lies strictly between 2ᵖ and 2^(p+1). So xy²z ∉ A3.
+### (b) $`A_2 = \lbrace www \rbrace`$
 
-## Auditing the proofs
+Assume $`A_2`$ is regular with pumping length $`p`$, and let
 
-`witness/2` is the string chosen for a given p. For concrete p,
-`FormalLanguage.Pumping.refute/4` tries *every* legal split and confirms
-that some i ∈ {0, …, 3} pumps it out of the language — a mechanical check
-of the case analysis above (the test does p = 1…6). It is not a proof for
-all p; the argument above is.
+```math
+s = \mathtt{a}^{p}\mathtt{b}\,\mathtt{a}^{p}\mathtt{b}\,\mathtt{a}^{p}\mathtt{b} = www, \qquad w = \mathtt{a}^{p}\mathtt{b}.
+```
+
+Let $`s = xyz`$ satisfy conditions 2 and 3. As in (a), $`y = \mathtt{a}^{k}`$
+with $`k \ge 1`$, inside the first block of `a`s. Consider
+
+```math
+xy^{2}z = \mathtt{a}^{p+k}\mathtt{b}\,\mathtt{a}^{p}\mathtt{b}\,\mathtt{a}^{p}\mathtt{b}.
+```
+
+Suppose $`xy^{2}z = uuu`$ for some $`u`$. The string has exactly three `b`s, so
+$`u`$ has exactly one. The string ends in `b`, so $`u`$ ends in `b`, which means
+$`u = \mathtt{a}^{m}\mathtt{b}`$ for some $`m`$. But then
+$`uuu = \mathtt{a}^{m}\mathtt{b}\,\mathtt{a}^{m}\mathtt{b}\,\mathtt{a}^{m}\mathtt{b}`$
+has three **equal** blocks of `a`s, whereas ours have lengths
+$`p + k \ne p`$. So $`xy^{2}z \notin A_2`$, a contradiction. ∎
+
+**Why the `b`s matter.** The choice $`s = \mathtt{a}^{3p} = (\mathtt{a}^{p})^{3}`$
+does **not** work. With $`y = \mathtt{aaa}`$, pumping changes the length by a
+multiple of 3, and $`\mathtt{a}^{3m} = (\mathtt{a}^{m})^{3} \in A_2`$ for every
+$`m`$. The `b`s act as separators that make the string rigid.
+
+### (c) $`A_3 = \lbrace \mathtt{a}^{2^{n}} \rbrace`$
+
+Assume $`A_3`$ is regular with pumping length $`p`$, and let
+$`s = \mathtt{a}^{2^{p}} \in A_3`$. Then $`|s| = 2^{p} \ge p`$. Let $`s = xyz`$
+satisfy conditions 2 and 3.
+
+Here condition 3 bounds the **size** of $`y`$:
+$`1 \le |y| \le |xy| \le p < 2^{p}`$. Therefore
+
+```math
+2^{p} \;<\; |xy^{2}z| \;=\; 2^{p} + |y| \;<\; 2^{p} + 2^{p} \;=\; 2^{p+1}.
+```
+
+No power of 2 lies strictly between $`2^{p}`$ and $`2^{p+1}`$, so
+$`xy^{2}z \notin A_3`$, a contradiction. ∎
+
+## In code
+
+Code cannot prove a statement about **every** $`p`$, but it can check the
+case analysis of the proof for each **particular** $`p`$:
+
+- `witness/2` returns the string $`s`$ chosen above for a given $`p`$.
+- `member?/2` decides membership in $`A_1`$, $`A_2`$ and $`A_3`$ directly.
+- `FormalLanguage.Pumping.refute/4` enumerates **every** division
+  $`s = xyz`$ with $`|y| > 0`$ and $`|xy| \le p`$. For each one, it looks for an
+  $`i \in \lbrace 0, 1, 2, 3 \rbrace`$ with $`xy^{i}z \notin A`$, and reports
+  that $`i`$ as the witness.
+
+The tests run this for $`p = 1, \ldots, 6`$ in all three parts and require
+every division to be refuted. They also confirm that the naive choice
+$`s = \mathtt{a}^{3p}`$ for $`A_2`$ is **not** refuted: a division survives, as
+explained above.
 
 <!-- diagrams: generated by `mix chapter01.docs` -->
 

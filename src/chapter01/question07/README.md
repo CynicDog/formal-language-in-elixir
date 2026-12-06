@@ -1,37 +1,113 @@
 # Exercise 1.7 — NFAs with a given number of states
 
-Give NFAs with the specified number of states. Σ = {0, 1}.
+> Sipser, *Introduction to the Theory of Computation*, 3rd ed., Exercise 1.7 (p. 84).
+> The book gives solutions to parts (a) and (f) on p. 96.
 
-| part | language | states |
-|---|---|---|
-| a | w ends with `00` | 3 |
-| b | Exercise 1.6c (contains `0101`) | 5 |
-| c | Exercise 1.6l (even # of 0s, or exactly two 1s) | 6 |
-| d | {0} | 2 |
-| e | 0\*1\*0⁺ | 3 |
-| f | 1\*(001⁺)\* | 3 |
-| g | {ε} | 1 |
-| h | 0\* | 1 |
+## Problem
+
+Give **state diagrams of NFAs** with the specified number of states that
+recognize each of the following languages. In all parts the alphabet is
+$`\Sigma = \lbrace \mathtt{0}, \mathtt{1} \rbrace`$.
+
+- **(a)** The language $`\lbrace w \mid w \text{ ends with } \mathtt{00} \rbrace`$, with **three** states
+- **(b)** The language of [Exercise 1.6c](../question06/README.md) ($`w`$ contains `0101`), with **five** states
+- **(c)** The language of [Exercise 1.6l](../question06/README.md) ($`w`$ has an even number of `0`s or exactly two `1`s), with **six** states
+- **(d)** The language $`\lbrace \mathtt{0} \rbrace`$, with **two** states
+- **(e)** The language $`\mathtt{0}^{\ast}\mathtt{1}^{\ast}\mathtt{0}^{+}`$, with **three** states
+- **(f)** The language $`\mathtt{1}^{\ast}(\mathtt{001}^{+})^{\ast}`$, with **three** states
+- **(g)** The language $`\lbrace \varepsilon \rbrace`$, with **one** state
+- **(h)** The language $`\mathtt{0}^{\ast}`$, with **one** state
+
+## Background
+
+An NFA (Definition 1.37) is a 5-tuple $`(Q, \Sigma, \delta, q_0, F)`$ with
+
+```math
+\delta : Q \times \Sigma_{\varepsilon} \to \mathcal{P}(Q), \qquad \Sigma_{\varepsilon} = \Sigma \cup \{\varepsilon\}.
+```
+
+It accepts $`w`$ if **some** branch of its computation ends in an accept
+state. Compared with a DFA, this allows three savings:
+
+1. **Missing arrows.** $`\delta(q, a) = \emptyset`$ simply kills the branch, so
+   no dead state is needed.
+2. **Guessing.** A state may have several `a`-arrows, and the machine
+   follows all of them.
+3. **$`\varepsilon`$-arrows.** The machine can move without reading input.
 
 ## Solution
 
-Nondeterminism lets the machine *guess*:
+### (a) ends with `00` — 3 states
 
-  * **(a)** loop in q1 on anything, guess that the final `00` starts now.
-  * **(b)** the same trick: loop, guess where `0101` begins, then loop in
-    the accept state. Compare the 5-state DFA of 1.6c, which needs its
-    fall-back arrows; here a wrong guess just dies.
-  * **(c)** ε-branch to two independent sub-machines — a 2-state 0-parity
-    counter and a 3-state "exactly two 1s" counter — plus the start
-    state: 1 + 2 + 3 = 6. Missing arrows (a third 1) simply kill a branch.
-  * **(d)** q1 --0--> q2. No dead state is needed in an NFA.
-  * **(e)** q1 loops on 0, ε to q2 which loops on 1, then a 0 into
-    accepting q3 which loops on 0.
-  * **(f)** q1 is the start *and* accept state with a loop on 1; the cycle
-    q1 --0--> q2 --0--> q3 --1--> q1 reads one `001`, and the loop on q1
-    supplies the remaining 1s of `1⁺`.
-  * **(g)** a single accepting state with no arrows.
-  * **(h)** a single accepting state with a 0-loop.
+```math
+q_1 \xrightarrow{\ 0,1\ } q_1, \qquad q_1 \xrightarrow{\ 0\ } q_2 \xrightarrow{\ 0\ } q_3, \qquad F = \{q_3\}
+```
+
+The machine stays in $`q_1`$ until it guesses that the final `00` begins. A
+wrong guess dies in $`q_2`$ or $`q_3`$, because those states have no further
+arrows.
+
+### (b) contains `0101` — 5 states
+
+```math
+q_1 \xrightarrow{0,1} q_1,\quad
+q_1 \xrightarrow{0} q_2 \xrightarrow{1} q_3 \xrightarrow{0} q_4 \xrightarrow{1} q_5,\quad
+q_5 \xrightarrow{0,1} q_5,\quad F = \{q_5\}
+```
+
+Compare the 5-state DFA of 1.6c, which needs fall-back arrows for
+mismatches. Here a wrong guess just dies.
+
+### (c) even number of `0`s, or exactly two `1`s — 6 states
+
+A start state $`s`$ with $`\varepsilon`$-arrows into two independent parts:
+
+- **0-parity:** $`e \overset{0}{\leftrightarrow} o`$, both looping on `1`, with $`e`$ accepting (2 states);
+- **exactly two 1s:** $`c_0 \xrightarrow{1} c_1 \xrightarrow{1} c_2`$, each looping on `0`, with $`c_2`$ accepting and no `1`-arrow out of $`c_2`$ (3 states).
+
+Total $`1 + 2 + 3 = 6`$ states. The NFA accepts if either part accepts.
+Compare the 8-state product DFA of 1.6l.
+
+### (d) $`\lbrace \mathtt{0} \rbrace`$ — 2 states
+
+$`q_1 \xrightarrow{0} q_2`$ with $`F = \lbrace q_2 \rbrace`$ and no other arrows.
+
+### (e) $`\mathtt{0}^{\ast}\mathtt{1}^{\ast}\mathtt{0}^{+}`$ — 3 states
+
+```math
+q_1 \xrightarrow{0} q_1,\quad q_1 \xrightarrow{\varepsilon} q_2,\quad
+q_2 \xrightarrow{1} q_2,\quad q_2 \xrightarrow{0} q_3,\quad
+q_3 \xrightarrow{0} q_3,\quad F = \{q_3\}
+```
+
+Each state handles one block: $`q_1`$ reads $`\mathtt{0}^{\ast}`$, $`q_2`$ reads
+$`\mathtt{1}^{\ast}`$, and $`q_3`$ reads $`\mathtt{0}^{+}`$. The $`\varepsilon`$-arrow
+lets the $`\mathtt{1}^{\ast}`$ block be empty.
+
+### (f) $`\mathtt{1}^{\ast}(\mathtt{001}^{+})^{\ast}`$ — 3 states
+
+```math
+q_1 \xrightarrow{1} q_1,\quad q_1 \xrightarrow{0} q_2 \xrightarrow{0} q_3 \xrightarrow{1} q_1,\quad F = \{q_1\}
+```
+
+The cycle $`q_1 \to q_2 \to q_3 \to q_1`$ reads one `001`, and the `1`-loop on
+$`q_1`$ supplies both the leading $`\mathtt{1}^{\ast}`$ and the extra `1`s of each
+$`\mathtt{1}^{+}`$.
+
+### (g) $`\lbrace \varepsilon \rbrace`$ — 1 state
+
+One accepting start state with no arrows.
+
+### (h) $`\mathtt{0}^{\ast}`$ — 1 state
+
+One accepting start state with a self-loop on `0`.
+
+## In code
+
+- `nfa/1` builds each NFA. `:eps` is the label for $`\varepsilon`$.
+- `required/1` gives the required number of states.
+- The tests check each NFA's state count and its language, on all strings of
+  length at most 10.
 
 <!-- diagrams: generated by `mix chapter01.docs` -->
 

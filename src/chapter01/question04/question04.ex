@@ -62,6 +62,14 @@ defmodule Chapter01.Question04 do
 
   @impl true
   def diagrams do
-    for p <- @parts, do: {"(#{p}) product DFA — states are (left, right) pairs", dfa(p)}
+    Enum.flat_map(@parts, fn p ->
+      {left, right} = parts(p)
+
+      [
+        {"(#{p}) left component", left},
+        {"(#{p}) right component", right},
+        {"(#{p}) product DFA — states are (left, right) pairs", dfa(p)}
+      ]
+    end)
   end
 end

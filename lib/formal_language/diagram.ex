@@ -28,7 +28,7 @@ defmodule FormalLanguage.Diagram do
   end
 
   defp render(states, start, accept, edges, sigma) do
-    order = [start | states |> Enum.reject(&(&1 == start)) |> Enum.sort()]
+    order = [start | states |> Enum.reject(&(&1 == start)) |> Enum.sort_by(&natural/1)]
     id = order |> Enum.with_index() |> Map.new(fn {q, i} -> {q, "s#{i}"} end)
 
     nodes =
@@ -56,6 +56,16 @@ defmodule FormalLanguage.Diagram do
       "\n"
     )
   end
+
+  # "q2" before "q10"
+  defp natural(q) when is_binary(q) do
+    case Integer.parse(String.trim_leading(q, "q")) do
+      {n, ""} -> {0, n, q}
+      _ -> {1, 0, q}
+    end
+  end
+
+  defp natural(q), do: {1, 0, q}
 
   defp edge_label(labels, sigma) do
     labels = Enum.sort_by(labels, &if(&1 == :eps, do: "", else: &1))

@@ -1,35 +1,149 @@
 # Exercise 1.5 — Complements of simpler languages
 
-Each language is the complement of a simpler one. Build a DFA for the
-simpler language, then swap its accept and non-accept states. Σ = {a, b}.
+> Sipser, *Introduction to the Theory of Computation*, 3rd ed., Exercise 1.5 (p. 84).
+> The book gives solutions to parts (a) and (b) on p. 96.
 
-| part | language | simpler language (complemented) |
-|---|---|---|
-| a | w does not contain `ab` | contains `ab` |
-| b | w does not contain `baba` | contains `baba` |
-| c | w contains neither `ab` nor `ba` | contains `ab` or `ba` |
-| d | w ∉ a\*b\* | a\*b\* |
-| e | w ∉ (ab⁺)\* | (ab⁺)\* |
-| f | w ∉ a\* ∪ b\* | a\* ∪ b\* |
-| g | w does not contain exactly two a's | exactly two a's |
-| h | w is anything except `a` and `b` | {a, b} |
+## Problem
+
+Each language below is the **complement of a simpler language**. For each
+part:
+
+1. construct a DFA for the simpler language, then
+2. use it to give the state diagram of a DFA for the language given.
+
+In all parts $`\Sigma = \lbrace \mathtt{a}, \mathtt{b} \rbrace`$.
+
+- **(a)** $`\lbrace w \mid w \text{ does not contain the substring } \mathtt{ab} \rbrace`$
+- **(b)** $`\lbrace w \mid w \text{ does not contain the substring } \mathtt{baba} \rbrace`$
+- **(c)** $`\lbrace w \mid w \text{ contains neither the substring } \mathtt{ab} \text{ nor } \mathtt{ba} \rbrace`$
+- **(d)** $`\lbrace w \mid w \text{ is any string not in } \mathtt{a}^{\ast}\mathtt{b}^{\ast} \rbrace`$
+- **(e)** $`\lbrace w \mid w \text{ is any string not in } (\mathtt{ab}^{+})^{\ast} \rbrace`$
+- **(f)** $`\lbrace w \mid w \text{ is any string not in } \mathtt{a}^{\ast} \cup \mathtt{b}^{\ast} \rbrace`$
+- **(g)** $`\lbrace w \mid w \text{ is any string that doesn't contain exactly two } \mathtt{a}\text{'s} \rbrace`$
+- **(h)** $`\lbrace w \mid w \text{ is any string except } \mathtt{a} \text{ and } \mathtt{b} \rbrace`$
+
+## Background
+
+**Complement of a DFA** (Exercise 1.14a). If
+$`M = (Q, \Sigma, \delta, q_0, F)`$ recognizes $`B`$, then
+
+```math
+\overline{M} = (Q, \Sigma, \delta, q_0, Q \setminus F)
+```
+
+recognizes $`\overline{B} = \Sigma^{\ast} \setminus B`$. This works because
+$`\delta`$ is **total**: every input string leads to exactly one state, and
+exactly one of $`M`$, $`\overline{M}`$ accepts there.
+
+Two consequences:
+
+- The DFA for the simpler language must have **every** transition. The
+  "dead" (trap) state you might leave out of a diagram must be there. After
+  complementing, it becomes an *accepting* state that collects every string
+  that has already failed the simpler test.
+- The same trick does **not** work for NFAs (Exercise 1.14b).
 
 ## Solution
 
-`simpler/1` is the DFA for the simpler language and `dfa/1` is
-`DFA.complement(simpler(part))`. Complementing is only this easy for a
-*DFA*, whose δ is total — every string ends in exactly one state, so
-flipping F flips the answer (see Exercise 1.14 for why NFAs differ).
-Note that every simpler DFA has an explicit dead state; forgetting it is
-the classic mistake, because after complementing it becomes the state that
-accepts all the "garbage" strings.
+For each part, the DFA for the simpler language is given; the answer is the
+same machine with accept and non-accept states swapped.
 
-Two of the simpler machines are worth reading:
+### (a) does not contain `ab`
 
-  * (d) a\*b\*: read a's, then b's; an `a` after a `b` is fatal.
-  * (e) (ab⁺)\*: blocks that start with one `a` and continue with one or
-    more `b`s. States: `:start` (accept, between blocks), `:after_a` (need
-    a b), `:in_bs` (accept; another b, or start a new block with a).
+Simpler language: contains `ab`. The states record how much of `ab` has been
+seen at the end of the input so far:
+
+| state | `a` | `b` |
+|---|---|---|
+| → $`s_0`$ (no progress) | $`s_1`$ | $`s_0`$ |
+| $`s_1`$ (just read `a`) | $`s_1`$ | $`s_2`$ |
+| \* $`s_2`$ (found `ab`) | $`s_2`$ | $`s_2`$ |
+
+Answer: accept $`\lbrace s_0, s_1 \rbrace`$. Equivalently, the language is
+$`\mathtt{b}^{\ast}\mathtt{a}^{\ast}`$.
+
+### (b) does not contain `baba`
+
+Simpler language: contains `baba`. State $`s_i`$ means "the longest suffix of
+the input that is a prefix of `baba` has length $`i`$". On a mismatch the
+machine falls back to the longest prefix that is still possible.
+
+| state | `a` | `b` |
+|---|---|---|
+| → $`s_0`$ | $`s_0`$ | $`s_1`$ |
+| $`s_1`$ (`b`) | $`s_2`$ | $`s_1`$ |
+| $`s_2`$ (`ba`) | $`s_0`$ | $`s_3`$ |
+| $`s_3`$ (`bab`) | $`s_4`$ | $`s_1`$ |
+| \* $`s_4`$ (found) | $`s_4`$ | $`s_4`$ |
+
+The fall-back $`\delta(s_3, \mathtt{b}) = s_1`$ is the one to notice: after
+`babb`, the last `b` could still begin `baba`.
+Answer: accept $`\lbrace s_0, s_1, s_2, s_3 \rbrace`$.
+
+### (c) neither `ab` nor `ba`
+
+Simpler language: contains `ab` **or** `ba`. Take the union (product with
+"or") of the two substring DFAs, which has 9 states, or simplify: a string
+avoids both `ab` and `ba` iff it never changes symbol, i.e. $`w \in \mathtt{a}^{\ast} \cup \mathtt{b}^{\ast}`$.
+A 4-state DFA for the simpler language has states: start, "only `a`s so far",
+"only `b`s so far", and "switched" (accepting, loops). The answer accepts
+start, "only `a`s" and "only `b`s".
+
+### (d) not in $`\mathtt{a}^{\ast}\mathtt{b}^{\ast}`$
+
+| state | `a` | `b` |
+|---|---|---|
+| → \* `as` (reading `a`s) | `as` | `bs` |
+| \* `bs` (reading `b`s) | `dead` | `bs` |
+| `dead` (an `a` after a `b`) | `dead` | `dead` |
+
+Answer: accept only `dead`. So the language is the strings that contain `ba`.
+
+### (e) not in $`(\mathtt{ab}^{+})^{\ast}`$
+
+$`(\mathtt{ab}^{+})^{\ast}`$ is the set of strings made of blocks, each block
+being one `a` followed by one or more `b`s.
+
+| state | `a` | `b` |
+|---|---|---|
+| → \* `start` (between blocks) | `after_a` | `dead` |
+| `after_a` (need a `b`) | `dead` | `in_bs` |
+| \* `in_bs` (inside the `b` run) | `after_a` | `in_bs` |
+| `dead` | `dead` | `dead` |
+
+Answer: accept `after_a` and `dead`.
+
+### (f) not in $`\mathtt{a}^{\ast} \cup \mathtt{b}^{\ast}`$
+
+| state | `a` | `b` |
+|---|---|---|
+| → \* `empty` | `only_a` | `only_b` |
+| \* `only_a` | `only_a` | `mixed` |
+| \* `only_b` | `mixed` | `only_b` |
+| `mixed` | `mixed` | `mixed` |
+
+Answer: accept only `mixed`. So the language is the strings that contain
+both symbols.
+
+### (g) doesn't contain exactly two `a`s
+
+Simpler language: count `a`s, capped at 3 (states $`0, 1, 2, 3`$, where 3 means
+"three or more"), accepting $`\lbrace 2 \rbrace`$. Answer: accept
+$`\lbrace 0, 1, 3 \rbrace`$.
+
+### (h) any string except `a` and `b`
+
+Simpler language: the finite set $`\lbrace \mathtt{a}, \mathtt{b} \rbrace`$.
+States: $`\varepsilon`$ (start), "one symbol read" (accepting), and `dead`
+(read two or more symbols). Answer: accept $`\varepsilon`$ and `dead`.
+
+## In code
+
+- `simpler/1` is the DFA for the simpler language.
+- `dfa/1` is `DFA.complement(simpler(part))`.
+- `spec/2` defines each language directly, using string functions and
+  Elixir's built-in `Regex`.
+- The tests compare `dfa/1` with `spec/2` on all strings of length at most 9.
 
 <!-- diagrams: generated by `mix chapter01.docs` -->
 

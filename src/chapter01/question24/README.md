@@ -1,31 +1,100 @@
 # Exercise 1.24 — Running finite state transducers
 
-A *finite state transducer* (FST) is a DFA that outputs a symbol on every
-transition instead of accepting or rejecting. Given T1 and T2 drawn on
-p. 87, give the sequence of states entered and the output on each input.
+> Sipser, *Introduction to the Theory of Computation*, 3rd ed., Exercise 1.24 (p. 87).
+
+## Problem
+
+A **finite state transducer** (FST) is a type of deterministic finite
+automaton whose output is a string, not just *accept* or *reject*.
+
+**How it works.** Each transition of an FST is labelled with two symbols
+separated by a slash, `input/output`:
+
+- the first is the input symbol for that transition;
+- the second is the output symbol it produces.
+
+Some transitions may carry several input/output pairs. When an FST computes
+on an input string $`w = w_1 \cdots w_n`$:
+
+- it starts in the start state;
+- it takes the input symbols $`w_1, \ldots, w_n`$ one by one, each time
+  following the transition whose input label matches the symbol;
+- every time it follows a transition, it outputs that transition's output
+  symbol.
+
+The book gives two FSTs, $`T_1`$ and $`T_2`$, as state diagrams. They are
+listed in full here and drawn at the bottom of this page. A cell $`r/b`$ means
+"go to state $`r`$ and output $`b`$".
+
+**$`T_1`$** — input alphabet $`\lbrace 0, 1, 2 \rbrace`$, output alphabet $`\lbrace 0, 1 \rbrace`$, start state $`q_1`$:
+
+| | `0` | `1` | `2` |
+|---|---|---|---|
+| → $`q_1`$ | $`q_1/0`$ | $`q_1/0`$ | $`q_2/1`$ |
+| $`q_2`$ | $`q_1/0`$ | $`q_2/1`$ | $`q_2/1`$ |
+
+**$`T_2`$** — input alphabet $`\lbrace \mathtt{a}, \mathtt{b} \rbrace`$, output alphabet $`\lbrace 0, 1 \rbrace`$, start state $`q_1`$:
+
+| | `a` | `b` |
+|---|---|---|
+| → $`q_1`$ | $`q_2/1`$ | $`q_3/1`$ |
+| $`q_2`$ | $`q_3/1`$ | $`q_1/0`$ |
+| $`q_3`$ | $`q_1/0`$ | $`q_2/1`$ |
+
+**Examples from the book:**
+
+- On input `2212011`, $`T_1`$ enters the states
+  $`q_1, q_2, q_2, q_2, q_2, q_1, q_1, q_1`$ and produces output `1111000`.
+- On input `abbb`, $`T_2`$ outputs `1011`.
+
+**Task.** Give the sequence of states entered and the output produced in
+each of the following:
+
+- **(a)** $`T_1`$ on input `011`
+- **(b)** $`T_1`$ on input `211`
+- **(c)** $`T_1`$ on input `121`
+- **(d)** $`T_1`$ on input `0202`
+- **(e)** $`T_2`$ on input `b`
+- **(f)** $`T_2`$ on input `bbab`
+- **(g)** $`T_2`$ on input `bbbbbb`
+- **(h)** $`T_2`$ on input $`\varepsilon`$
+
+## Background
+
+As the `2212011` example shows, the sequence of states **includes the start
+state**. So an input of length $`n`$ gives $`n+1`$ states and $`n`$ output
+symbols. The formal model is defined in
+[Exercise 1.25](../question25/README.md).
 
 ## Solution
 
-T1 (input {0,1,2}, output {0,1}): `q1` outputs 0 on 0 and 1 and moves to
-`q2` on 2 outputting 1; `q2` outputs 1 on 1 and 2 and returns to `q1` on
-0 outputting 0. In other words T1 outputs 1 exactly while it is "after a 2
-and before the next 0".
+| part | machine | input | states entered | output |
+|---|---|---|---|---|
+| a | $`T_1`$ | `011` | $`q_1, q_1, q_1, q_1`$ | `000` |
+| b | $`T_1`$ | `211` | $`q_1, q_2, q_2, q_2`$ | `111` |
+| c | $`T_1`$ | `121` | $`q_1, q_1, q_2, q_2`$ | `011` |
+| d | $`T_1`$ | `0202` | $`q_1, q_1, q_2, q_1, q_2`$ | `0101` |
+| e | $`T_2`$ | `b` | $`q_1, q_3`$ | `1` |
+| f | $`T_2`$ | `bbab` | $`q_1, q_3, q_2, q_3, q_2`$ | `1111` |
+| g | $`T_2`$ | `bbbbbb` | $`q_1, q_3, q_2, q_1, q_3, q_2, q_1`$ | `110110` |
+| h | $`T_2`$ | $`\varepsilon`$ | $`q_1`$ | $`\varepsilon`$ |
 
-T2 (input {a,b}, output {0,1}) is a triangle q1 → q2 → q3 on `a` and
-q1 → q3 → q2 → q1 on `b`; it outputs 0 exactly when it enters `q1`.
+For example, in (f): $`q_1 \xrightarrow{\mathtt{b}/1} q_3 \xrightarrow{\mathtt{b}/1} q_2 \xrightarrow{\mathtt{a}/1} q_3 \xrightarrow{\mathtt{b}/1} q_2`$.
 
-| part | machine, input | states | output |
-|---|---|---|---|
-| a | T1, `011` | q1, q1, q1, q1 | `000` |
-| b | T1, `211` | q1, q2, q2, q2 | `111` |
-| c | T1, `121` | q1, q1, q2, q2 | `011` |
-| d | T1, `0202` | q1, q1, q2, q1, q2 | `0101` |
-| e | T2, `b` | q1, q3 | `1` |
-| f | T2, `bbab` | q1, q3, q2, q3, q2 | `1111` |
-| g | T2, `bbbbbb` | q1, q3, q2, q1, q3, q2, q1 | `110110` |
-| h | T2, ε | q1 | ε |
+**What the machines compute.**
 
-Every row is computed by `FST.run/2`; the test pins them down.
+- $`T_1`$ outputs `1` exactly while it is in $`q_2`$, i.e. from a `2` up to the
+  next `0`. Concretely, output position $`i`$ is `1` iff the last symbol in
+  $`\lbrace 0, 2 \rbrace`$ among $`w_1 \cdots w_i`$ is a `2`.
+- $`T_2`$ moves around a triangle: `a` goes $`q_1 \to q_2 \to q_3 \to q_1`$ and
+  `b` goes the other way. It outputs `0` exactly when it **enters** $`q_1`$.
+
+## In code
+
+- `t1/0` and `t2/0` are the two machines.
+- `answer/1` runs `FST.run/2` on the input for each part and returns
+  `{states, output}`.
+- The tests pin down all eight rows and both of the book's worked examples.
 
 <!-- diagrams: generated by `mix chapter01.docs` -->
 

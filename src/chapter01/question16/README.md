@@ -1,37 +1,95 @@
 # Exercise 1.16 — NFA → DFA by the subset construction (Theorem 1.39)
 
-Use the construction of **Theorem 1.39** (the subset construction) to
-convert the two NFAs drawn on p. 86 into equivalent DFAs.
+> Sipser, *Introduction to the Theory of Computation*, 3rd ed., Exercise 1.16 (p. 86).
+
+## Problem
+
+Use the construction given in **Theorem 1.39** to convert the following two
+NFAs to equivalent DFAs. The book gives them as state diagrams; they are
+listed here in full and drawn at the bottom of this page. Both have
+alphabet $`\Sigma = \lbrace \mathtt{a}, \mathtt{b} \rbrace`$, and empty cells
+mean $`\emptyset`$.
+
+**(a)** States $`\lbrace 1, 2 \rbrace`$, start state 1, accept states $`\lbrace 1 \rbrace`$.
+
+| $`\delta`$ | `a` | `b` | $`\varepsilon`$ |
+|---|---|---|---|
+| → \* 1 | $`\lbrace 1, 2 \rbrace`$ | $`\lbrace 2 \rbrace`$ | |
+| 2 | | $`\lbrace 1 \rbrace`$ | |
+
+**(b)** States $`\lbrace 1, 2, 3 \rbrace`$, start state 1, accept states $`\lbrace 2 \rbrace`$.
+
+| $`\delta`$ | `a` | `b` | $`\varepsilon`$ |
+|---|---|---|---|
+| → 1 | $`\lbrace 3 \rbrace`$ | | $`\lbrace 2 \rbrace`$ |
+| \* 2 | $`\lbrace 1 \rbrace`$ | | |
+| 3 | $`\lbrace 2 \rbrace`$ | $`\lbrace 2, 3 \rbrace`$ | |
+
+## Background
+
+**Theorem 1.39.** Every NFA has an equivalent DFA.
+
+For $`R \subseteq Q`$, let $`E(R)`$ be the set of states reachable from $`R`$ by
+following zero or more $`\varepsilon`$-arrows. Given
+$`N = (Q, \Sigma, \delta, q_0, F)`$, the DFA
+$`M = (Q', \Sigma, \delta', q_0', F')`$ has
+
+```math
+Q' = \mathcal{P}(Q), \qquad
+q_0' = E(\{q_0\}), \qquad
+\delta'(R, a) = E\Bigl(\,\bigcup_{r \in R} \delta(r, a)\Bigr), \qquad
+F' = \{ R \in Q' \mid R \cap F \neq \emptyset \}.
+```
+
+Each DFA state is the set of NFA states the NFA could be in. Only the
+subsets reachable from $`q_0'`$ matter; the others can be left out without
+changing the language.
 
 ## Solution
 
-DFA states are sets of NFA states. The start state is E({q0}), the
-ε-closure of the NFA's start; δ'(R, a) = E(⋃ δ(r, a) for r ∈ R); a set is
-accepting iff it contains an NFA accept state. `NFA.to_dfa/1` builds only
-the reachable subsets; `NFA.to_dfa(n, full: true)` builds all of P(Q),
-as the proof does literally (the extra subsets are unreachable).
+**(a)** There are no $`\varepsilon`$-arrows, so $`E(R) = R`$ and the start state
+is $`\lbrace 1 \rbrace`$. For example,
+$`\delta'(\lbrace 1, 2 \rbrace, \mathtt{b}) = \delta(1, \mathtt{b}) \cup \delta(2, \mathtt{b}) = \lbrace 2 \rbrace \cup \lbrace 1 \rbrace = \lbrace 1, 2 \rbrace`$.
 
-**(a)** NFA: 1 (start, accept) --a--> {1, 2}, 1 --b--> 2, 2 --b--> 1.
-
-| DFA state | a | b | accept? |
+| DFA state | `a` | `b` | accept? |
 |---|---|---|---|
-| → {1} | {1,2} | {2} | yes |
-| {1,2} | {1,2} | {1,2} | yes |
-| {2} | ∅ | {1} | no |
-| ∅ | ∅ | ∅ | no |
+| → $`\lbrace 1 \rbrace`$ | $`\lbrace 1,2 \rbrace`$ | $`\lbrace 2 \rbrace`$ | yes |
+| $`\lbrace 1,2 \rbrace`$ | $`\lbrace 1,2 \rbrace`$ | $`\lbrace 1,2 \rbrace`$ | yes |
+| $`\lbrace 2 \rbrace`$ | $`\emptyset`$ | $`\lbrace 1 \rbrace`$ | no |
+| $`\emptyset`$ | $`\emptyset`$ | $`\emptyset`$ | no |
 
-**(b)** NFA: 1 --ε--> 2, 1 --a--> 3, 2 --a--> 1, 3 --a--> 2,
-3 --b--> {2, 3}; accept state 2. The start state is E({1}) = {1, 2}
-— forgetting the ε-closure of the start is the usual mistake.
+The full power set $`\mathcal{P}(\lbrace 1,2 \rbrace)`$ has 4 elements, and
+all 4 are reachable.
 
-| DFA state | a | b | accept? |
+**(b)** The start state is $`E(\lbrace 1 \rbrace) = \lbrace 1, 2 \rbrace`$,
+because of the arrow $`1 \xrightarrow{\varepsilon} 2`$. Leaving out this
+closure is the usual mistake.
+
+- $`\delta'(\lbrace 1,2 \rbrace, \mathtt{a}) = E(\lbrace 3 \rbrace \cup \lbrace 1 \rbrace) = E(\lbrace 1, 3 \rbrace) = \lbrace 1, 2, 3 \rbrace`$
+- $`\delta'(\lbrace 1,2 \rbrace, \mathtt{b}) = E(\emptyset) = \emptyset`$
+- $`\delta'(\lbrace 1,2,3 \rbrace, \mathtt{a}) = E(\lbrace 3 \rbrace \cup \lbrace 1 \rbrace \cup \lbrace 2 \rbrace) = \lbrace 1, 2, 3 \rbrace`$
+- $`\delta'(\lbrace 1,2,3 \rbrace, \mathtt{b}) = E(\lbrace 2, 3 \rbrace) = \lbrace 2, 3 \rbrace`$
+- $`\delta'(\lbrace 2,3 \rbrace, \mathtt{a}) = E(\lbrace 1 \rbrace \cup \lbrace 2 \rbrace) = \lbrace 1, 2 \rbrace`$
+- $`\delta'(\lbrace 2,3 \rbrace, \mathtt{b}) = E(\lbrace 2, 3 \rbrace) = \lbrace 2, 3 \rbrace`$
+
+| DFA state | `a` | `b` | accept? |
 |---|---|---|---|
-| → {1,2} | {1,2,3} | ∅ | yes |
-| {1,2,3} | {1,2,3} | {2,3} | yes |
-| {2,3} | {1,2} | {2,3} | yes |
-| ∅ | ∅ | ∅ | no |
+| → $`\lbrace 1,2 \rbrace`$ | $`\lbrace 1,2,3 \rbrace`$ | $`\emptyset`$ | yes |
+| $`\lbrace 1,2,3 \rbrace`$ | $`\lbrace 1,2,3 \rbrace`$ | $`\lbrace 2,3 \rbrace`$ | yes |
+| $`\lbrace 2,3 \rbrace`$ | $`\lbrace 1,2 \rbrace`$ | $`\lbrace 2,3 \rbrace`$ | yes |
+| $`\emptyset`$ | $`\emptyset`$ | $`\emptyset`$ | no |
 
-For (b), δ'({2,3}, a) = E(δ(2,a) ∪ δ(3,a)) = E({1, 2}) = {1, 2}.
+Only 4 of the 8 subsets of $`\lbrace 1,2,3 \rbrace`$ are reachable. A set is
+accepting when it contains the NFA's accept state 2.
+
+## In code
+
+- `nfa/1` is the NFA as given. `dfa/1` is `NFA.to_dfa/1`, which builds only
+  the reachable subsets. Its states are literally `MapSet`s of NFA states.
+- `NFA.to_dfa(n, full: true)` builds the whole power set, as the proof
+  does.
+- The tests check every row of the two tables. They also check that both
+  DFAs, and the full power-set DFAs, are equivalent to the NFAs.
 
 <!-- diagrams: generated by `mix chapter01.docs` -->
 
